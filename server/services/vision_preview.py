@@ -86,11 +86,11 @@ class VisionPreview:
         if depth.shape != image.shape[:2]:
             raise ValueError('Depth shape mismatch')
         result = self.detector.analyze(depth)
-        original, heatmap = render(image, result)
+        _, heatmap = render(image, result)
         return {'state': 'unknown' if result.blocked is None else 'ready',
                 'reason': result.reason, 'blocked': result.blocked, 'sides': result.sides,
                 'obstacle_scores': result.obstacle_scores,
-                'image': encode(original), 'clean_image': encode(image), 'depth_image': encode(heatmap),
+                'image': None, 'clean_image': None, 'depth_image': encode(heatmap),
                 'processing_ms': round((time.monotonic() - started) * 1000, 1),
                 'boxes': result.boxes, 'objects': result.objects,
                 'farthest_floor': result.farthest_floor,
@@ -142,4 +142,4 @@ class VisionPreview:
                 self.result = unavailable('error', 'วิเคราะห์ภาพไม่สำเร็จ · ยังประเมินไม่ได้', device=self.model.device)
                 self.frame_at = None
                 self.preview_frame = None
-            await asyncio.sleep(max(.02, .2 - (time.monotonic() - started)))
+            await asyncio.sleep(max(.02, .1 - (time.monotonic() - started)))

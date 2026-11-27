@@ -188,6 +188,4 @@ def render(image: np.ndarray, result: Detection):
                 color = (30, 185, 245)
             edge = x2 - 1
             cv2.rectangle(view, (x1, y1), (edge, y2), color, 2)
-            cv2.rectangle(view, (x1, y1 - 24), (min(edge, x1 + 70), y1 - 2), (15, 15, 15), -1)
-            cv2.putText(view, side.upper(), (x1 + 5, y1 - 7), cv2.FONT_HERSHEY_SIMPLEX, .45, color, 1)
     return original, heatmap

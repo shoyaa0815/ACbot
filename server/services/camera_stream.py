@@ -1,5 +1,6 @@
 import asyncio
 import base64
+from collections import deque
 from contextlib import suppress
 import os
 import time
@@ -71,6 +72,7 @@ class CameraStream:
         self.last_frame_at = None
         self.sequence = 0
         self.fps = 0.0
+        self.frame_times = deque(maxlen=120)
         self.connected = False
         self.error = None
         self.state = "connecting" if self.url else "unconfigured"
@@ -120,8 +122,11 @@ class CameraStream:
                                     raise TimeoutError
                                 continue
                             now = time.monotonic()
-                            interval = None if self.last_frame_at is None else now - self.last_frame_at
-                            self.fps = 1 / interval if self.connected and interval and interval > 0 else 0.0
+                            self.frame_times.append(now)
+                            while self.frame_times and now - self.frame_times[0] > 1.0:
+                                self.frame_times.popleft()
+                            span = self.frame_times[-1] - self.frame_times[0]
+                            self.fps = (len(self.frame_times) - 1) / span if span > 0 else 0.0
                             self.image = data
                             self.updated_at = time.time()
                             self.last_frame_at = now

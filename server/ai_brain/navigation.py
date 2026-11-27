@@ -1,15 +1,11 @@
 import math
 
-TURN_SECONDS = 0.2
+TURN_SECONDS = 0.35
 YELLOW_HOLD_SECONDS = 3.0
-DEFAULT_SPIN_SECONDS = 4.0
 
 
 class Navigation:
-    def __init__(self, spin_seconds=DEFAULT_SPIN_SECONDS):
-        if not math.isfinite(spin_seconds) or not TURN_SECONDS <= spin_seconds <= 60:
-            raise ValueError('AUTO_SPIN_SECONDS must be between 0.2 and 60 seconds')
-        self.spin_seconds = spin_seconds
+    def __init__(self):
         self.reset()
 
     def reset(self):
@@ -19,9 +15,6 @@ class Navigation:
         self.sequence = None
         self.search_phase = None
         self.search_direction = None
-        self.search_turns = 0
-        self.spin_elapsed = 0.0
-        self.turn_started = None
         self.turn_until = None
         self.stopped_at = None
         self.failure = None
@@ -32,23 +25,16 @@ class Navigation:
     def search_reason(self):
         if self.search_phase == 'turning':
             direction = 'ซ้าย' if self.search_direction == 'left' else 'ขวา'
-            return f'กำลังหาทาง{direction} · หมุนสะสม {self.spin_elapsed:.1f}/{self.spin_seconds:g} วินาที'
+            return f'กำลังหมุนหาทาง{direction}ทีละช่วง'
         if self.search_phase == 'checking':
-            return 'หยุดดูทาง · รอภาพหลังหยุดและยืนยันทางโล่ง 3 เฟรมใหม่'
+            return 'หยุดดูทาง · ยืนยันด้านที่โล่งหรือทางเดินหน้า 3 เฟรมใหม่'
         if self.search_phase == 'waiting':
             return 'หยุดก่อนหมุนหาทาง · รอภาพใหม่หลังหยุด'
-        if self.search_phase == 'parked':
-            return 'ครบเวลาหมุนหนึ่งรอบโดยประมาณ · หยุดรอทางโล่ง 3 เฟรมใหม่'
         return self.failure
 
     def acknowledge_stop(self, now):
-        if self.search_phase in ('waiting', 'checking', 'parked') and self.stopped_at is None:
+        if self.search_phase in ('waiting', 'checking') and self.stopped_at is None:
             self.stopped_at = now
-            if self.turn_started is not None:
-                self.spin_elapsed += max(0.0, now - self.turn_started)
-                self.turn_started = None
-            if self.spin_elapsed >= self.spin_seconds - 1e-9:
-                self.search_phase = 'parked'
 
     def _search(self, sides, sequence, now, received_at):
         if self.search_phase == 'turning':
@@ -66,24 +52,28 @@ class Navigation:
                 or sequence <= self.sequence):
             return 'stop'
         self.sequence = sequence
-        if sides.get('left') is False and sides.get('right') is False:
-            self.count += 1
+        left, right = sides.get('left'), sides.get('right')
+        desired = None
+        if type(left) is bool and type(right) is bool:
+            if not left and not right:
+                desired = 'forward'
+            elif left and not right:
+                desired = 'right'
+            elif right and not left:
+                desired = 'left'
+        if desired is not None:
+            if self.candidate != desired:
+                self.candidate, self.count = desired, 1
+            else:
+                self.count += 1
             if self.count >= 3:
                 self.search_phase = None
-                self.candidate = self.command = 'forward'
+                self.candidate = self.command = desired
                 return self.command
             return 'stop'
-        self.count = 0
-        if self.search_phase == 'parked':
-            return 'stop'
-        remaining = self.spin_seconds - self.spin_elapsed
-        if remaining <= 1e-9:
-            self.search_phase = 'parked'
-            return 'stop'
-        self.search_turns += 1
+        self.candidate, self.count = None, 0
         self.search_phase = 'turning'
-        self.turn_started = now
-        self.turn_until = now + min(TURN_SECONDS, remaining)
+        self.turn_until = now + TURN_SECONDS
         self.command = self.search_direction
         return self.command
 

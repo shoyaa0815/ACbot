@@ -22,7 +22,7 @@ class DepthModel:
         self.device = 'cuda' if torch.cuda.is_available() else 'cpu'
         if self.device == 'cpu':
             torch.set_num_threads(min(4, torch.get_num_threads()))
-        self.input_size = 518 if self.device == 'cuda' else 392
+        self.input_size = 392
         model = DepthAnythingV2(encoder='vits', features=64, out_channels=[48, 96, 192, 384])
         model.load_state_dict(torch.load(CHECKPOINT, map_location='cpu', weights_only=True))
         self.model = model.to(self.device).eval()

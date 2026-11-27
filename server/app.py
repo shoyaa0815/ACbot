@@ -21,7 +21,7 @@ def create_app() -> FastAPI:
     vision = VisionPreview(camera, geometry=CameraGeometry.from_env())
     objects = ObjectPreview(camera, vision, geometry=vision.geometry)
     robot = RobotCoordinator()
-    auto = AutoDrive(camera, vision, robot)
+    auto = AutoDrive(camera, vision, robot, objects=objects)
 
     @asynccontextmanager
     async def lifespan(app):

@@ -23,6 +23,8 @@ async def auto_socket(websocket: WebSocket):
             error = None
             if action == 'start':
                 error = await auto.enable(websocket)
+            elif action.startswith('start_ready:'):
+                error = await auto.enable_ready(websocket, action.removeprefix('start_ready:'))
             elif action == 'stop':
                 await auto.emergency_stop()
             elif action == 'heartbeat':

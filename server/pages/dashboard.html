@@ -3,43 +3,73 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Shocar · Vision dashboard / Depth preview</title>
+<title>Shocar · Dashboard</title>
 <style>
-:root{color-scheme:dark;--bg:#0b0b0b;--panel:#171717;--line:#3d3d3d;--text:#f5f5f5;--muted:#b3b3b3}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px system-ui,sans-serif}main{max-width:1600px;margin:auto;padding:28px}header{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:26px}.brand{font-size:13px;letter-spacing:3px;font-weight:700}h1{font-size:28px;margin:8px 0}p{color:var(--muted);line-height:1.65;margin:8px 0}a{color:var(--text)}.badge{border:1px solid var(--line);border-radius:24px;padding:10px 16px;font-size:14px}.grid{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:20px;align-items:start}.views{display:grid;grid-template-columns:1fr;gap:18px;min-width:0}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;min-width:0}.panel-title{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border-bottom:1px solid var(--line)}h2{font-size:16px;margin:0}.label{font-size:12px;color:var(--muted)}.screen{position:relative;aspect-ratio:4/3;background:#050505;display:grid;place-items:center}.screen img{width:100%;height:100%;object-fit:contain;position:absolute}.screen canvas{position:absolute;width:100%;height:100%;pointer-events:none}.empty{text-align:center;padding:24px}.empty strong{display:block;font-size:20px;margin-bottom:12px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{padding:14px}.value{font-size:25px;font-weight:650;margin-top:8px;font-variant-numeric:tabular-nums}.unit{font-size:12px;color:var(--muted);font-weight:400}.help{padding:18px;font-size:14px;margin-top:18px}.decision{font-size:25px;font-weight:700;color:#ffd07a;margin:14px 0}.decision[data-state=blocked]{color:#ff7777}.decision[data-state=clear]{color:#8bdd9b}.side-status{display:flex;gap:12px;justify-content:space-between;margin:12px 0;font-size:14px}.side-status [data-state=blocked]{color:#ff7777}.side-status [data-state=clear]{color:#8bdd9b}.side-status [data-state=unknown]{color:#ffd07a}[hidden]{display:none!important}
-.distance-panel{grid-column:1/-1}.range-status{margin:12px 18px 16px;font-size:13px;color:var(--muted)}.header-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px}.fullscreen-button{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--panel);color:var(--text);font:inherit;font-size:14px;cursor:pointer}.fullscreen-button:hover{border-color:#fff}.fullscreen-button:focus-visible{outline:2px solid #fff;outline-offset:3px}.fullscreen-button:disabled{opacity:.5;cursor:not-allowed}.image-fullscreen{position:absolute;top:12px;right:12px;z-index:1;background:#171717ee}#fullscreen-message{font-size:14px;color:#d4d4d4}#dashboard:fullscreen{width:100%;max-width:none;height:100%;margin:0;overflow:auto;background:var(--bg)}#camera-screen:fullscreen{width:100%;height:100%;aspect-ratio:auto;background:#050505}@media(max-width:1150px){.grid{grid-template-columns:1fr}aside{max-width:none}.stats{grid-template-columns:repeat(4,1fr)}}@media(max-width:650px){main{padding:16px}header{align-items:flex-start;flex-direction:column}.views{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}h1{font-size:24px}}
-.view-settings{padding:12px 18px;border-bottom:1px solid var(--line);font-size:14px}.view-settings summary{cursor:pointer}.overlay-options{display:flex;flex-wrap:wrap;gap:12px 20px;border:0;padding:14px 0;margin:0}.overlay-options label{display:flex;align-items:center;gap:8px}.overlay-options input{accent-color:#ffa53d;width:18px;height:18px}.view-settings .fullscreen-button{padding:7px 10px}.overlay-note{padding:0 18px;font-size:13px}#pending-zone{z-index:1}
+:root{color-scheme:dark;--bg:#101010;--panel:#181818;--line:#303030;--text:#ededed;--muted:#929292}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px system-ui,sans-serif}
+main{max-width:1920px;margin:auto;padding:0 24px 24px}
+header{min-height:80px;display:flex;justify-content:space-between;align-items:center;gap:20px;border-bottom:1px solid var(--line);margin-bottom:24px}
+.identity{display:flex;align-items:center;gap:20px}.brand{font-size:16px;letter-spacing:2px;font-weight:750}h1{font-size:14px;color:var(--muted);font-weight:450;margin:0;padding-left:20px;border-left:1px solid var(--line)}
+h2{font-size:13px;font-weight:600;margin:0}p{color:var(--muted);line-height:1.65;margin:0}a{color:inherit;text-decoration:none}
+.header-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.badge{color:var(--muted);font-size:12px;margin-right:12px}
+.grid{display:grid;grid-template-columns:240px minmax(0,1fr) 272px;gap:20px;align-items:start}
+.views{display:flex;flex-direction:column;gap:18px;min-width:0}.camera-panel{min-width:0}.telemetry{display:flex;flex-direction:column;gap:18px;min-width:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden;min-width:0}
+.panel-title{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}.label{font-size:12px;color:var(--muted)}
+.screen{position:relative;aspect-ratio:4/3;background:#080808;display:grid;place-items:center;isolation:isolate}.screen img{position:absolute;width:100%;height:100%;object-fit:contain}.screen canvas{position:absolute;width:100%;height:100%;pointer-events:none}.empty{text-align:center;padding:20px;color:var(--muted)}.empty strong{display:block;font-size:13px;font-weight:450}.empty p{font-size:12px;margin-top:6px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:0}.stat{padding:18px 16px;border-bottom:1px solid var(--line)}.stat:nth-child(odd){border-right:1px solid var(--line)}.stat:nth-last-child(-n+2){border-bottom:0}.value{font-size:27px;line-height:1.2;letter-spacing:-.6px;font-weight:550;margin-top:10px;font-variant-numeric:tabular-nums}.unit{font-size:11px;color:var(--muted);font-weight:400;letter-spacing:0}
+.help{padding:16px}.decision{font-size:20px;line-height:1.5;font-weight:600;color:#e6bc75;margin:12px 0}.decision[data-state=blocked]{color:#ed8b83}.decision[data-state=clear]{color:#90c49d}.side-status{display:flex;gap:10px;justify-content:space-between;font-size:12px;margin:10px 0}.side-status [data-state=blocked]{color:#ed8b83}.side-status [data-state=clear]{color:#90c49d}.side-status [data-state=unknown]{color:#e6bc75}.help p{font-size:12px;overflow-wrap:anywhere}.auto-actions{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:16px}
+.fullscreen-button{border:1px solid #3a3a3a;border-radius:5px;padding:8px 12px;background:#202020;color:var(--text);font:inherit;font-size:12px;cursor:pointer;transition:background .15s,border-color .15s}.fullscreen-button:hover{background:#2c2c2c;border-color:#686868}.fullscreen-button:focus-visible{outline:2px solid #e6bc75;outline-offset:3px}.fullscreen-button:disabled{opacity:.4;cursor:not-allowed}.stop-button{color:#ffaaa3;background:#342120;border-color:#70413d}.stop-button:hover{background:#472a28}.image-fullscreen{position:absolute;top:12px;right:12px;z-index:2;background:#181818e8}
+.view-settings{border-top:1px solid var(--line);padding:12px 16px;font-size:12px}.view-settings summary{cursor:pointer;color:var(--muted);width:fit-content}.overlay-options{display:flex;flex-wrap:wrap;gap:12px 18px;border:0;padding:16px 0;margin:0}.overlay-options legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.overlay-options label{display:flex;align-items:center;gap:6px;color:#b8b8b8}.overlay-options input{accent-color:#d6ad6c;width:14px;height:14px;margin:0}.view-settings .fullscreen-button{padding:6px 9px}.overlay-note,.range-status{font-size:11px;color:var(--muted);padding:10px 16px}.overlay-note{border-top:1px solid var(--line)}#pending-zone{z-index:1}#fullscreen-message{margin-bottom:16px;font-size:12px}
+#dashboard:fullscreen{width:100%;max-width:none;height:100%;margin:0;overflow:auto;background:var(--bg)}#camera-screen:fullscreen{width:100%;height:100%;aspect-ratio:auto;background:#050505}[hidden]{display:none!important}
+@media(min-width:1600px){.grid{grid-template-columns:280px minmax(0,1fr) 292px;gap:24px}}
+@media(max-width:1150px){main{padding:0 16px 20px}.grid{grid-template-columns:200px minmax(0,1fr) 230px;gap:14px}.panel-title,.help{padding:12px}.stat{padding:14px 12px}.decision{font-size:18px}.badge{margin-right:0}}
+@media(max-width:950px){.grid{grid-template-columns:minmax(0,1fr) 260px}.camera-panel{grid-column:1;grid-row:1}.views{grid-column:1;grid-row:2;display:grid;grid-template-columns:1fr 1fr;gap:14px}.telemetry{grid-column:2;grid-row:1/3}header{align-items:flex-start;padding:18px 0;min-height:0}.header-actions{justify-content:flex-end}.identity{padding-top:6px;gap:12px}h1{padding-left:12px}}
+@media(max-width:650px){main{padding:0 12px 16px}header{margin-bottom:14px;gap:12px;flex-direction:column}.header-actions{justify-content:flex-start}.grid{display:flex;flex-direction:column;gap:14px}.camera-panel,.views,.telemetry{width:100%}.camera-panel{order:0}.views{order:1}.telemetry{order:2;gap:14px}.stats{grid-template-columns:repeat(4,minmax(0,1fr))}.stat{padding:14px 10px;border-bottom:0}.stat:not(:last-child){border-right:1px solid var(--line)}.value{font-size:22px}.stat .label{font-size:10px}.unit{display:block;margin-top:4px}.badge{font-size:11px}.screen .empty{padding:12px}}
 </style>
 </head>
 <body>
 <main id="dashboard">
-<header><div><div class="brand">SHOCAR / DEPTH</div><h1>ทดลองมองสิ่งกีดขวางด้วยกล้องเดียว</h1></div><div class="header-actions"><a class="fullscreen-button" href="/remote" target="_blank" rel="noopener">รีโมทหุ่นยนต์ ↗</a><div id="connection" class="badge" role="status">กำลังเชื่อมต่อ server…</div><button id="dashboard-fullscreen" class="fullscreen-button" type="button" aria-controls="dashboard" aria-pressed="false">Dashboard เต็มจอ</button></div></header>
+<header>
+<div class="identity"><div class="brand">SHOCAR</div><h1>Dashboard</h1></div>
+<div class="header-actions"><div id="connection" class="badge" role="status">กำลังเชื่อมต่อ…</div><a class="fullscreen-button" href="/remote" target="_blank" rel="noopener">รีโมท ↗</a><button id="dashboard-fullscreen" class="fullscreen-button" type="button" aria-controls="dashboard" aria-pressed="false">Dashboard เต็มจอ</button></div>
+</header>
 <p id="fullscreen-message" role="status" hidden></p>
-<div class="grid"><div class="views">
-<section class="panel" aria-label="ภาพจริงและเขตเฝ้าระวัง"><div class="panel-title"><h2>ภาพจริง / เขตเฝ้าระวัง</h2><span id="camera" class="label">รอกล้อง</span></div><details id="first-settings" class="view-settings"><summary>ตั้งค่าการแสดงผลจอ 1</summary><fieldset class="overlay-options"><legend>เปิด–ปิดเฉพาะภาพจอ 1</legend>
-<label><input id="overlay-zones" type="checkbox" checked>กรอบซ้าย–ขวา + LEFT/RIGHT</label>
-<label><input id="overlay-depthBoxes" type="checkbox" checked>กรอบจากความลึก</label>
-<label><input id="overlay-objects" type="checkbox" checked>กรอบสิ่งของ</label>
-<label><input id="overlay-floorLine" type="checkbox" checked>เส้นพื้นไกลสุด + ระยะ</label>
-</fieldset><div class="header-actions"><button id="overlays-on" class="fullscreen-button" type="button">เปิดทั้งหมด</button><button id="overlays-off" class="fullscreen-button" type="button">ปิดทั้งหมด</button></div></details><div id="camera-screen" class="screen"><button id="image-fullscreen" class="fullscreen-button image-fullscreen" type="button" aria-controls="camera-screen" aria-pressed="false">ภาพเต็มจอ</button><div id="empty" class="empty"><strong>รอภาพจาก IP Webcam</strong></div><img id="frame" alt="ภาพจากกล้องมือถือและกรอบสิ่งกีดขวาง" hidden><canvas id="pending-zone" aria-hidden="true"></canvas></div><p id="first-overlay-status" class="overlay-note" role="status">รอภาพจากกล้อง</p></section>
-<section class="panel" aria-label="ภาพความลึก"><div class="panel-title"><h2>ภาพความลึก / ใกล้–ไกล</h2></div><div id="depth-screen" class="screen"><div id="depth-empty" class="empty"><strong>รอผลความลึก</strong><p id="depth-message">รอภาพจากกล้อง</p></div><img id="depth" alt="ภาพความลึก สีสว่างหมายถึงใกล้กว่า สีมืดหมายถึงไกลกว่า" hidden></div></section>
-<section class="panel distance-panel" aria-label="ตรวจจับสิ่งของทั่วภาพ"><div class="panel-title"><h2>ตรวจจับสิ่งของ / ไม่กรองระยะ</h2><span class="label">กรอบส้ม: สิ่งของ · ฟ้า: พื้นไกลสุดเมื่อประเมินได้</span></div><div id="range-screen" class="screen"><div id="range-empty" class="empty"><strong>รอผลตรวจจับสิ่งของ</strong><p id="range-message">รอภาพจากกล้อง</p></div><img id="range-frame" alt="ภาพที่ใช้ตรวจจับพร้อมกรอบสิ่งของและเส้นพื้นไกลสุดเมื่อประเมินได้" hidden><canvas id="range-overlay" aria-hidden="true"></canvas></div><p id="range-status" class="range-status" role="status">รอผลตรวจจับสิ่งของ</p></section>
-</div><aside>
-<div class="stats"><section class="panel stat"><div class="label">ภาพเข้า</div><div class="value"><span id="fps">—</span> <span class="unit">FPS</span></div></section><section class="panel stat"><div class="label">อายุภาพเข้า</div><div class="value"><span id="age">—</span> <span class="unit">วินาที</span></div></section><section class="panel stat"><div class="label">วิเคราะห์ล่าสุด</div><div class="value"><span id="processing">—</span> <span class="unit">ms</span></div></section><section class="panel stat"><div class="label">อายุผลวิเคราะห์</div><div class="value"><span id="analysis-age">—</span> <span class="unit">วินาที</span></div></section></div>
-<section class="panel help"><h2>สถานะซ้าย–ขวา</h2><div id="decision" class="decision" role="status" aria-live="polite">ยังประเมินไม่ได้</div><div class="side-status"><span id="side-left" role="status">ซ้าย: ประเมินไม่ได้</span><span id="side-right" role="status">ขวา: ประเมินไม่ได้</span></div><p id="vision-reason">รอภาพและโมเดลพร้อม</p></section>
-<section class="panel help" aria-label="ควบคุมการขับอัตโนมัติ">
-<h2>ขับอัตโนมัติจากกรอบ</h2>
-<div id="auto-state" class="decision" role="status" aria-live="polite">ปิดโหมดอัตโนมัติ</div>
-<p id="auto-reason">กำลังเชื่อมต่อระบบควบคุม…</p>
-<div class="header-actions">
-<button id="auto-start" class="fullscreen-button" type="button" disabled>เริ่มขับอัตโนมัติ</button>
-<button id="auto-stop" class="fullscreen-button" type="button" style="background:#511c1c;border-color:#ff7777" disabled>■ หยุด</button>
-</div>
-<p>เหลืองทั้งสองข้างต่อเนื่อง 3 วินาทีจึงหมุนหาทางทีละช่วง สูงสุดประมาณหนึ่งรอบ เจอเขียวทั้งคู่ครบ 3 เฟรมจะไปต่อเอง หากไม่พบทางจะหยุดรอ ปิดหรือสลับแท็บจะปิดโหมด</p>
-<p>สีเขียวยังไม่รับประกันว่ารถผ่านได้ หาก Wi-Fi ขาดหรือ Python หยุด บอร์ดเดิมอาจขับต่อแม้กดหยุด</p>
+<div class="grid">
+<aside class="views" aria-label="ภาพวิเคราะห์">
+<section class="panel" aria-label="ภาพความลึก">
+<div class="panel-title"><h2>วัดระยะ</h2><span class="label">DEPTH</span></div>
+<div id="depth-screen" class="screen"><div id="depth-empty" class="empty"><strong>รอผลความลึก</strong><p id="depth-message">รอภาพจากกล้อง</p></div><img id="depth" alt="ภาพความลึก สีสว่างใกล้ สีมืดไกล" hidden></div>
 </section>
-
-</aside></div>
+<section class="panel" aria-label="ตรวจจับสิ่งของทั่วภาพ">
+<div class="panel-title"><h2>ตรวจจับวัตถุ</h2><span class="label">OBJECTS</span></div>
+<div id="range-screen" class="screen"><div id="range-empty" class="empty"><strong>รอผลตรวจจับ</strong><p id="range-message">รอภาพจากกล้อง</p></div><img id="range-frame" alt="ภาพตรวจจับวัตถุ" hidden><canvas id="range-overlay" aria-hidden="true"></canvas></div>
+<p id="range-status" class="range-status" role="status">รอผลตรวจจับ</p>
+</section>
+</aside>
+<section class="panel camera-panel" aria-label="ภาพจริงและเขตเฝ้าระวัง">
+<div class="panel-title"><h2>กล้องหลัก</h2><span id="camera" class="label">รอกล้อง</span></div>
+<div id="camera-screen" class="screen"><button id="image-fullscreen" class="fullscreen-button image-fullscreen" type="button" aria-controls="camera-screen" aria-pressed="false">ภาพเต็มจอ</button><div id="empty" class="empty"><strong>รอภาพจากกล้อง</strong></div><img id="frame" alt="ภาพสดและกรอบสิ่งกีดขวาง" hidden><canvas id="pending-zone" aria-hidden="true"></canvas></div>
+<p id="first-overlay-status" class="overlay-note" role="status">รอภาพจากกล้อง</p>
+<details id="first-settings" class="view-settings"><summary>การแสดงผล</summary><fieldset class="overlay-options"><legend>กรอบและเส้นบนกล้องหลัก</legend>
+<label><input id="overlay-zones" type="checkbox" checked>เขตซ้าย–ขวา</label>
+<label><input id="overlay-depthBoxes" type="checkbox" checked>กรอบความลึก</label>
+<label><input id="overlay-objects" type="checkbox" checked>วัตถุ</label>
+<label><input id="overlay-floorLine" type="checkbox" checked>เส้นระยะ</label>
+</fieldset><div class="header-actions"><button id="overlays-on" class="fullscreen-button" type="button">เปิดทั้งหมด</button><button id="overlays-off" class="fullscreen-button" type="button">ปิดทั้งหมด</button></div></details>
+</section>
+<aside class="telemetry" aria-label="สถานะและการควบคุม">
+<section class="panel"><div class="panel-title"><h2>ประสิทธิภาพ</h2></div><div class="stats">
+<div class="stat"><div class="label">เฟรมเรต</div><div class="value"><span id="fps">—</span> <span class="unit">FPS</span></div></div>
+<div class="stat"><div class="label">เวลาวิเคราะห์</div><div class="value"><span id="processing">—</span> <span class="unit">ms</span></div></div>
+<div class="stat"><div class="label">อายุภาพ</div><div class="value"><span id="age">—</span> <span class="unit">วินาที</span></div></div>
+<div class="stat"><div class="label">อายุผลวิเคราะห์</div><div class="value"><span id="analysis-age">—</span> <span class="unit">วินาที</span></div></div>
+</div></section>
+<section class="panel help"><h2>เส้นทาง</h2><div id="decision" class="decision" role="status" aria-live="polite">ยังประเมินไม่ได้</div><div class="side-status"><span id="side-left" role="status">ซ้าย: —</span><span id="side-right" role="status">ขวา: —</span></div><p id="vision-reason">รอภาพและโมเดล</p></section>
+<section class="panel help" aria-label="ควบคุมการขับอัตโนมัติ"><h2>ขับอัตโนมัติ</h2><div id="auto-state" class="decision" role="status" aria-live="polite">ปิดโหมดอัตโนมัติ</div><p id="auto-reason">กำลังเชื่อมต่อ…</p><div class="auto-actions"><button id="auto-start" class="fullscreen-button" type="button" disabled>เริ่มอัตโนมัติ</button><button id="auto-stop" class="fullscreen-button stop-button" type="button" disabled>■ หยุด</button></div></section>
+</aside>
+</div>
 </main>
 
 <script>
@@ -78,8 +108,8 @@ document.addEventListener('fullscreenchange', updateFullscreenControls);
 const ui = Object.fromEntries(['connection','camera','empty','frame','fps','age','depth','depth-empty','depth-message','processing','analysis-age','decision','side-left','side-right','vision-reason','pending-zone','camera-screen','depth-screen','range-screen','range-frame','range-empty','range-message','range-overlay','range-status'].map(id => [id, document.getElementById(id)]));
 let socket, timer, reconnect, watchdog;
 let stopped = false, latest = null, lastResponse = 0, awaiting = false;
-let rawSource = '', analysisSource = '', depthSource = '', analysisSize = null, rawSize = null;
-let showingAnalysis = false, cleanSource = '', cleanSize = null, cleanSequence = -1;
+let rawSource = '', depthSource = '', depthSize = null, rawSize = null;
+let showingAnalysis = false;
 let firstView = {source: '', size: null, depth: null, objects: [], floor: null};
 let objectSource = '', objectSize = null, objectSequence = -1, showingObjects = false;
 function showImage(element, source) {
@@ -143,21 +173,66 @@ function drawBoxes(ctx, layout, boxes, color) {
     if (w > 0 && h > 0) ctx.strokeRect(layout.px(x), layout.py(y), layout.px(x + w) - layout.px(x), layout.py(y + h) - layout.py(y));
   }
 }
+function drawObjects(ctx, layout, objects) {
+  drawBoxes(ctx, layout, objects.map(object => object.box), '#ffa53d');
+  for (const object of objects) {
+    const box = object?.box;
+    if (!object?.target_id || typeof object.target_label !== 'string' || !object.target_label ||
+        !Array.isArray(box) || box.length !== 4 || !box.every(Number.isFinite) || box[2] <= 0 || box[3] <= 0) continue;
+    ctx.font = 'bold 15px system-ui, sans-serif';
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    const width = Math.min(layout.w, ctx.measureText(object.target_label).width + 12);
+    const left = Math.max(layout.x, Math.min(layout.px(box[0]), layout.x + layout.w - width));
+    const top = Math.max(layout.y, Math.min(layout.py(box[1]) - 26, layout.y + layout.h - 24));
+    ctx.fillStyle = '#ffa53d'; ctx.fillRect(left, top, width, 24);
+    ctx.fillStyle = '#171717'; ctx.fillText(object.target_label, left + 6, top + 12, Math.max(1, width - 12));
+  }
+}
+function scaleBoxes(boxes, fromSize, toSize) {
+  if (!Array.isArray(boxes)) return [];
+  if (!fromSize || !toSize || (fromSize[0] === toSize[0] && fromSize[1] === toSize[1])) return boxes;
+  const sx = toSize[0] / fromSize[0], sy = toSize[1] / fromSize[1];
+  return boxes.map(box => Array.isArray(box) && box.length === 4 && box.every(Number.isFinite)
+    ? [box[0] * sx, box[1] * sy, box[2] * sx, box[3] * sy] : box);
+}
+function scaleFarthest(farthest, fromSize, toSize) {
+  if (!farthest || !Array.isArray(farthest.point) || farthest.point.length !== 2 ||
+      !farthest.point.every(Number.isFinite) || !fromSize || !toSize) return farthest;
+  const sx = toSize[0] / fromSize[0], sy = toSize[1] / fromSize[1];
+  return {...farthest, point: [farthest.point[0] * sx, farthest.point[1] * sy]};
+}
+function analysisAge() {
+  const age = latest?.vision?.age_seconds;
+  return age == null ? null : age + (Date.now() - lastResponse) / 1000;
+}
 function selectFirstView() {
   const wantDepth = overlaySettings.zones || overlaySettings.depthBoxes;
   const wantFloor = overlaySettings.floorLine;
   const vision = latest?.vision;
+  const objects = latest?.objects;
   firstView = {source: rawSource, size: rawSize, depth: null, objects: [], floor: null};
-  if (showingObjects && (overlaySettings.objects || (wantFloor && latest.objects.farthest_floor))) {
-    firstView = {source: objectSource, size: objectSize, depth: latest.objects.depth_overlay,
-      objects: latest.objects.objects || [], floor: latest.objects.farthest_floor};
-  } else if (showingAnalysis && cleanSource && cleanSize && cleanSequence === vision.sequence && (wantDepth || wantFloor)) {
-    firstView = {source: cleanSource, size: cleanSize, depth: vision,
-      objects: [], floor: vision.farthest_floor};
+  if (showingObjects && (overlaySettings.objects || (wantFloor && objects.farthest_floor))) {
+    const from = objects.frame_size || rawSize;
+    const overlay = objects.depth_overlay;
+    if (wantDepth && overlay) {
+      firstView.depth = {zone: overlay.zone, sides: overlay.sides,
+        boxes: scaleBoxes(overlay.boxes, from, rawSize)};
+    }
+    if (overlaySettings.objects) {
+      firstView.objects = (objects.objects || []).map(object => ({...object,
+        box: scaleBoxes([object.box], from, rawSize)[0]}));
+    }
+    if (wantFloor && objects.farthest_floor) firstView.floor = scaleFarthest(objects.farthest_floor, from, rawSize);
+  } else if (showingAnalysis) {
+    const from = vision.frame_size || rawSize;
+    if (wantDepth) firstView.depth = {...vision, boxes: scaleBoxes(vision.boxes, from, rawSize)};
+    if (wantFloor && vision.farthest_floor) firstView.floor = scaleFarthest(vision.farthest_floor, from, rawSize);
   }
   const enabled = overlayKeys.some(key => overlaySettings[key]);
-  document.getElementById('first-overlay-status').textContent = !firstView.source ? 'รอภาพจากกล้อง' : !enabled ? 'ภาพกล้อง · ปิดการแสดงผลเสริมทั้งหมด' :
-    'แสดงผลเฉพาะส่วนที่มีข้อมูลตรงกับภาพ · ตั้งค่าจอนี้ไม่เปลี่ยนการขับรถ';
+  const age = analysisAge();
+  document.getElementById('first-overlay-status').textContent = !firstView.source ? 'รอภาพจากกล้อง' :
+    !enabled ? 'ภาพสด · ปิดกรอบ' :
+    `ภาพสด · ผลวิเคราะห์${age == null ? '' : ` ${age.toFixed(1)} วินาทีก่อน`}`;
 }
 function drawPendingZone() {
   const canvas = ui['pending-zone'];
@@ -178,15 +253,10 @@ function drawPendingZone() {
       const width = (x2 - x1) * layout.w, height = (zy2 - zy1) * layout.h;
       ctx.strokeStyle = color; ctx.lineWidth = 3;
       if (overlaySettings.zones) ctx.strokeRect(left, top, width - 1, height);
-      if (overlaySettings.zones) {
-        ctx.fillStyle = 'rgba(0,0,0,.8)'; ctx.fillRect(left, Math.max(layout.y, top - 22), 65, 20);
-        ctx.fillStyle = color; ctx.font = 'bold 13px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
-        ctx.fillText(side.toUpperCase(), left + 5, Math.max(layout.y + 18, top - 4));
-      }
     }
     if (overlaySettings.depthBoxes) drawBoxes(ctx, layout, depth.boxes || [], '#ffcc66');
   }
-  if (overlaySettings.objects) drawBoxes(ctx, layout, firstView.objects.map(object => object.box), '#ffa53d');
+  if (overlaySettings.objects) drawObjects(ctx, layout, firstView.objects);
   drawFloor(ctx, layout, firstView.floor, overlaySettings.floorLine, overlaySettings.floorLine);
 }
 function drawRanges() {
@@ -197,22 +267,9 @@ function drawRanges() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   const objects = showingObjects && Array.isArray(latest?.objects?.objects) ? latest.objects.objects : [];
   if (!showingObjects || !objectSize) return;
-  const scale = Math.min(canvas.width / objectSize[0], canvas.height / objectSize[1]);
-  const w = objectSize[0] * scale, h = objectSize[1] * scale;
-  const x = (canvas.width - w) / 2, y = (canvas.height - h) / 2;
-  const px = value => x + (value / objectSize[0]) * w;
-  const py = value => y + (value / objectSize[1]) * h;
-  drawFloor(ctx, imageLayout(canvas, objectSize), latest?.objects?.farthest_floor);
-  objects.forEach(object => {
-    const box = Array.isArray(object?.box) ? object.box : [];
-    if (box.length !== 4 || !box.every(Number.isFinite)) return;
-    const [bx, by, bw, bh] = box;
-    if (bw <= 0 || bh <= 0) return;
-    ctx.strokeStyle = '#ffa53d';
-    ctx.lineWidth = 2;
-    const left = px(bx), top = py(by), right = px(bx + bw);
-    ctx.strokeRect(left, top, right - left, py(by + bh) - top);
-  });
+  const layout = imageLayout(canvas, objectSize);
+  drawFloor(ctx, layout, latest?.objects?.farthest_floor);
+  drawObjects(ctx, layout, objects);
 }
 function status() {
   const elapsed = (Date.now() - lastResponse) / 1000;
@@ -222,7 +279,7 @@ function status() {
   const vision = latest?.vision;
   const analysisAge = vision?.age_seconds == null ? null : vision.age_seconds + elapsed;
   const valid = fresh && analysisAge !== null && analysisAge < 3 && ['ready','unknown'].includes(vision?.state);
-  showingAnalysis = Boolean(valid && analysisSource && depthSource);
+  showingAnalysis = Boolean(valid && depthSource);
   const objects = latest?.objects;
   const objectAge = objects?.age_seconds == null ? null : objects.age_seconds + elapsed;
   showingObjects = Boolean(fresh && objects?.state === 'ready' && objectAge !== null && objectAge < 3 &&
@@ -261,12 +318,12 @@ function status() {
   const detected = showingObjects && Array.isArray(objects.objects) ? objects.objects.length : 0;
   const farthestDistance = objects?.farthest_floor?.distance_cm;
   ui['range-status'].textContent = showingObjects ?
-    `${detected ? `ตรวจพบ ${detected} วัตถุ` : 'ยังไม่พบสิ่งของในภาพนี้'} · ไม่กรองระยะ · ` +
-    `${Number.isFinite(farthestDistance) ? `พื้นไกลสุด ≈ ${farthestDistance} ซม. · ระยะประมาณ ยังไม่สอบเทียบ` : 'พื้นไกลสุด — · ประเมินไม่ได้'}` : objectReason;
+    `${detected ? `ตรวจพบ ${detected} วัตถุ` : 'ยังไม่พบสิ่งของ'} · ` +
+    `${Number.isFinite(farthestDistance) ? `พื้น ≈ ${farthestDistance} ซม.` : 'ระยะ —'}` : objectReason;
   if (firstView.size) ui['camera-screen'].style.aspectRatio = firstView.size.join(' / ');
   const rangeSize = showingObjects ? objectSize : rawSize;
   if (rangeSize) ui['range-screen'].style.aspectRatio = rangeSize.join(' / ');
-  if (analysisSize) ui['depth-screen'].style.aspectRatio = analysisSize.join(' / ');
+  if (depthSize) ui['depth-screen'].style.aspectRatio = depthSize.join(' / ');
   drawPendingZone();
   drawRanges();
 }
@@ -284,24 +341,22 @@ function connect() {
   socket = target;
   target.onopen = () => {
     if (socket !== target || stopped) return;
-    latest = null; analysisSource = depthSource = ''; analysisSize = null;
+    latest = null; depthSource = ''; depthSize = null;
     objectSource = ''; objectSize = null; objectSequence = -1;
-    cleanSource = ''; cleanSize = null; cleanSequence = -1;
     lastResponse = Date.now(); awaiting = false; status(); request();
   };
   target.onmessage = async event => {
     try {
       const result = JSON.parse(event.data);
-      const [raw, analyzed, depth, objectImage, clean] = await Promise.all([decode(result.image), decode(result.vision?.image), decode(result.vision?.depth_image), decode(result.objects?.image), decode(result.vision?.clean_image)]);
+      const [raw, depth, objectImage] = await Promise.all([decode(result.image), decode(result.vision?.depth_image), decode(result.objects?.image)]);
       if (socket !== target || stopped || target.readyState !== WebSocket.OPEN) return;
-      if (clean) { cleanSource = clean.source; cleanSize = clean.size; cleanSequence = result.vision.sequence; }
       if (raw) { rawSource = raw.source; rawSize = raw.size; }
-      if (analyzed && depth) { analysisSource = analyzed.source; analysisSize = analyzed.size; depthSource = depth.source; }
+      if (depth) { depthSource = depth.source; depthSize = depth.size; }
       if (objectImage) { objectSource = objectImage.source; objectSize = objectImage.size; objectSequence = result.objects.sequence; }
       if (result.objects?.state !== 'ready') { objectSource = ''; objectSize = null; objectSequence = -1; }
-      if (!['ready','unknown'].includes(result.vision?.state)) { analysisSource = depthSource = cleanSource = ''; analysisSize = cleanSize = null; cleanSequence = -1; }
+      if (!['ready','unknown'].includes(result.vision?.state)) { depthSource = ''; depthSize = null; }
       if (result.updated_at === null) { rawSource = ''; rawSize = null; }
-      latest = result; lastResponse = Date.now(); status(); awaiting = false; timer = setTimeout(request, 70);
+      latest = result; lastResponse = Date.now(); status(); awaiting = false; timer = setTimeout(request, 0);
     } catch { target.close(); }
   };
   target.onerror = () => target.close();
@@ -322,45 +377,66 @@ resume();
 <script>
 const autoUI = Object.fromEntries(['auto-start','auto-stop','auto-state','auto-reason'].map(id => [id, document.getElementById(id)]));
 const autoNames = {forward:'กำลังเดินหน้า', left:'กำลังเลี้ยวซ้าย', right:'กำลังเลี้ยวขวา', stop:'หยุดรอ'};
-const searchNames = {waiting:'หยุดก่อนหาทาง', turning:'กำลังหมุนหาทาง', checking:'หยุดรอภาพใหม่', parked:'หยุดรอทางโล่ง'};
+const searchNames = {waiting:'หยุดก่อนหาทาง', turning:'กำลังหมุนหาทาง', checking:'หยุดรอภาพใหม่'};
+const targetNames = {waiting:'รอเป้าหมาย / ระยะ', confirming:'กำลังยืนยันเป้าหมาย', aligning:'กำลังจัดกลาง', approaching:'กำลังเข้าหาเป้าหมาย', avoiding:'กำลังหลบสิ่งกีดขวาง', avoid_wait:'หลบสิ่งกีดขวาง · หยุดดูทาง', avoid_advance:'ขยับพ้นสิ่งกีดขวาง', avoid_check:'ตรวจทางหลังขยับหลบ', replan:'กำลังเปลี่ยนไปค้นหาทางใหม่', observing:'หยุดรอภาพใหม่', lost:'เป้าหมายหาย', blocked:'หยุดรอทาง', settling:'อยู่กลางแล้ว · รอก่อนหยิบ', arrived:'พร้อมหยิบ', grab_sent:'จบโหมด · ส่ง grab ครั้งเดียว'};
 let autoSocket, autoStatus = null, autoReplyAt = 0, autoPending = false;
 let autoIntent = false, autoClosed = false, autoReconnect;
-function viewerFresh() {
+let autoStarting = false;
+const readyAttempts = new Set();
+function viewerFresh(mode = autoStarting ? 'navigation' : autoStatus?.mode) {
   const elapsed = (Date.now() - lastResponse) / 1000;
-  return socket?.readyState === WebSocket.OPEN && elapsed < 3 && latest?.connected &&
-    latest.age_seconds != null && latest.age_seconds + elapsed < 3 &&
-    latest.vision?.age_seconds != null && latest.vision.age_seconds + elapsed < 3 &&
-    ['ready','unknown'].includes(latest.vision.state);
+  const target = mode === 'target';
+  const result = target ? latest?.objects : latest?.vision;
+  const limit = target ? .75 : 3;
+  return socket?.readyState === WebSocket.OPEN && elapsed < limit && latest?.connected &&
+    latest.age_seconds != null && latest.age_seconds + elapsed < limit &&
+    result?.age_seconds != null && result.age_seconds + elapsed < limit &&
+    (target ? result.state === 'ready' : ['ready','unknown'].includes(result.state));
 }
 function renderAuto() {
   const online = autoStatus !== null && autoSocket?.readyState === WebSocket.OPEN && Date.now() - autoReplyAt < 600;
-  autoUI['auto-start'].disabled = !online || !autoStatus?.can_start || !viewerFresh() || document.hidden || autoPending;
+  autoUI['auto-start'].disabled = !online || !autoStatus?.can_start || !viewerFresh('navigation') || document.hidden || autoPending;
   autoUI['auto-stop'].disabled = autoSocket?.readyState !== WebSocket.OPEN;
   autoUI['auto-state'].textContent = !online ? 'ระบบควบคุมขาดการติดต่อ' : autoStatus?.enabled ?
-    `${searchNames[autoStatus.search_phase] || autoNames[autoStatus.command] || 'หยุดรอ'}${autoStatus.is_owner ? '' : ' · Dashboard อื่นควบคุมอยู่'}` : 'ปิดโหมดอัตโนมัติ';
+    `${autoStatus.near_target ? 'โซนใกล้ · ' : ''}${(autoStatus.mode === 'target' ? targetNames[autoStatus.target_phase] : searchNames[autoStatus.search_phase]) || autoNames[autoStatus.command] || 'หยุดรอ'}${autoStatus.is_owner ? '' : ' · Dashboard อื่นควบคุมอยู่'}` :
+    autoStatus?.target_phase === 'grab_sent' ? targetNames.grab_sent : 'ปิดโหมดอัตโนมัติ';
   autoUI['auto-state'].dataset.state = online && autoStatus?.enabled && autoStatus.command !== 'stop' ? 'clear' : 'unknown';
   autoUI['auto-reason'].textContent = !online ? 'ยังไม่ยืนยันว่ารถหยุดแล้ว · รอเชื่อมต่อใหม่' :
     autoStatus?.error || (!autoStatus?.configured ? 'ยังไม่ตั้งค่า ROBOT_URL' :
-      autoStatus.busy && !autoStatus.enabled ? 'มีผู้ควบคุมรถอยู่ · หยุดก่อนเริ่มอัตโนมัติ' : autoStatus?.reason || 'รอสถานะ');
+      autoStatus.busy && !autoStatus.enabled ? 'มีผู้ควบคุมรถอยู่ · หยุดก่อนเริ่มอัตโนมัติ' :
+      autoStatus?.auto_start_token ? 'บอร์ดพร้อมรับคำสั่ง · รอภาพพร้อมเพื่อเริ่มอัตโนมัติ' : autoStatus?.reason || 'รอสถานะ');
 }
 function sendAuto(action) {
   if (autoSocket?.readyState !== WebSocket.OPEN) return;
   autoPending = true;
   autoSocket.send(action);
 }
+function startWhenBoardReady() {
+  const token = autoStatus?.auto_start_token;
+  if (!token || readyAttempts.has(token) || autoPending || autoStatus?.enabled ||
+      !autoStatus?.can_start || document.hidden || !viewerFresh('navigation') ||
+      autoSocket?.readyState !== WebSocket.OPEN || Date.now() - autoReplyAt >= 600) return;
+  readyAttempts.add(token);
+  autoIntent = true;
+  autoStarting = true;
+  sendAuto(`start_ready:${token}`);
+}
 function pauseAuto() {
   autoIntent = false;
+  autoStarting = false;
   sendAuto('pause');
   autoUI['auto-start'].disabled = true;
 }
 autoUI['auto-start'].addEventListener('click', () => {
   if (autoUI['auto-start'].disabled) return;
   autoIntent = true;
+  autoStarting = true;
   sendAuto('start');
   renderAuto();
 });
 autoUI['auto-stop'].addEventListener('click', () => {
   autoIntent = false;
+  autoStarting = false;
   sendAuto('stop');
   autoUI['auto-state'].textContent = 'กำลังส่งหยุด…';
 });
@@ -368,13 +444,15 @@ function connectAuto() {
   if (autoClosed) return;
   const target = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws/auto`);
   autoSocket = target;
-  autoStatus = null; autoReplyAt = Date.now(); autoPending = false; autoIntent = false;
+  autoStatus = null; autoReplyAt = Date.now(); autoPending = false; autoIntent = false; autoStarting = false;
   renderAuto();
   target.onmessage = event => {
     if (autoSocket !== target || autoClosed) return;
     try {
       autoStatus = JSON.parse(event.data); autoReplyAt = Date.now(); autoPending = false;
+      autoStarting = false;
       if (autoStatus.error || !autoStatus.enabled) autoIntent = false;
+      startWhenBoardReady();
       if (autoStatus.enabled && autoStatus.is_owner && (!autoIntent || document.hidden || !viewerFresh())) pauseAuto();
       renderAuto();
     } catch { target.close(); }
@@ -382,12 +460,13 @@ function connectAuto() {
   target.onerror = () => target.close();
   target.onclose = () => {
     if (autoSocket !== target) return;
-    autoIntent = false; autoStatus = null; autoPending = false; renderAuto();
+    autoIntent = false; autoStarting = false; autoStatus = null; autoPending = false; renderAuto();
     if (!autoClosed) autoReconnect = setTimeout(connectAuto, 2000);
   };
 }
 setInterval(() => {
   if (autoIntent && (document.hidden || !viewerFresh())) pauseAuto();
+  startWhenBoardReady();
   if (autoSocket?.readyState === WebSocket.OPEN && Date.now() - autoReplyAt >= 600 && autoReplyAt) {
     autoIntent = false; autoSocket.close();
   } else if (!autoPending && autoSocket?.readyState === WebSocket.OPEN) sendAuto('heartbeat');

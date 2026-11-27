@@ -27,7 +27,7 @@ async def camera_viewer(websocket: WebSocket):
             sequence = snapshot['sequence']
             vision_sequence = snapshot['vision']['sequence']
             object_sequence = snapshot['objects']['sequence']
-            await asyncio.sleep(1 / 15)
+            await asyncio.sleep(1 / 30)
     except (WebSocketDisconnect, RuntimeError):
         pass
     except (TimeoutError, KeyError):

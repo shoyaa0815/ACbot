@@ -1,6 +1,8 @@
 import asyncio
 from contextlib import suppress
 import logging
+import json
+from pathlib import Path
 import time
 
 import cv2
@@ -12,6 +14,14 @@ from server.services.camera_stream import FRESH_SECONDS
 from server.services.vision_preview import encode
 
 logger = logging.getLogger(__name__)
+TARGETS_PATH = Path(__file__).resolve().parents[1] / 'ai_brain' / 'targets.json'
+
+
+def box_iou(first, second):
+    x, y, w, h = first
+    sx, sy, sw, sh = second
+    intersection = max(0, min(x + w, sx + sw) - max(x, sx)) * max(0, min(y + h, sy + sh) - max(y, sy))
+    return intersection / max(1, w * h + sw * sh - intersection)
 
 
 def unavailable(state, reason):
@@ -25,6 +35,12 @@ class ObjectPreview:
         self.camera, self.vision = camera, vision
         self.model = model if model is not None else ObjectModel()
         self.geometry = geometry if geometry is not None else CameraGeometry()
+        targets = json.loads(TARGETS_PATH.read_text(encoding='utf-8'))['targets']
+        self.targets = {
+            name.strip().lower().replace('_', ' '): target
+            for target in targets
+            for name in [target['class_name'], *target.get('aliases', [])]
+        }
         self.task = None
         self.frame_at = None
         self.last_sequence = -1
@@ -51,6 +67,7 @@ class ObjectPreview:
             return unavailable('stale', 'ภาพไม่สด · รอภาพจากกล้อง')
         result = self.result.copy()
         if self.frame_at is not None:
+            result['received_at'] = self.frame_at
             result['age_seconds'] = now - self.frame_at
             if result['age_seconds'] >= FRESH_SECONDS:
                 return unavailable('stale', 'ผลตรวจจับเก่า · กำลังรอผลใหม่')
@@ -67,8 +84,20 @@ class ObjectPreview:
         scale = min(1280 / w, 1280 / h, 1)
         image = cv2.resize(image, (round(w * scale), round(h * scale)))
         h, w = image.shape[:2]
-        boxes = self.model.predict(image)
-        objects = self.geometry.objects(boxes, (h, w), estimate=bool(floor and floor['floor_support'] > 0))
+        detections = self.model.predict(image)
+        objects = []
+        for detection in detections:
+            obj = self.geometry.objects([detection['box']], (h, w),
+                                        estimate=bool(floor and floor['floor_support'] > 0))[0]
+            obj['class_name'] = detection['class_name']
+            target = self.targets.get(detection['class_name'])
+            if target:
+                obj.update(target_id=target['id'], target_label=target['name'])
+            objects.append(obj)
+        target_boxes = [obj['box'] for obj in objects if 'target_id' in obj]
+        objects = [obj for obj in objects if 'target_id' in obj or
+                   not any(box_iou(obj['box'], box) >= .5 for box in target_boxes)]
+        objects.sort(key=lambda obj: (obj['distance_cm'] is None, obj['distance_cm'] or 0))
         farthest = None
         depth_overlay = None
         if floor:
@@ -77,6 +106,7 @@ class ObjectPreview:
                 boxes=[[x * w / fw, y * h / fh, bw * w / fw, bh * h / fh]
                        for x, y, bw, bh in floor.get('boxes', [])],
                 sides=floor.get('sides', {'left': None, 'right': None}),
+                obstacle_scores=floor.get('obstacle_scores'),
                 zone=floor.get('zone', [0, .5, 1, .95]),
             )
         if floor and floor['farthest_floor']:
@@ -136,4 +166,4 @@ class ObjectPreview:
                 logger.exception('Object frame processing failed')
                 self.result = unavailable('error', 'ตรวจจับสิ่งของไม่สำเร็จ · กำลังลองใหม่')
                 self.frame_at = None
-            await asyncio.sleep(max(.02, .5 - (time.monotonic() - started)))
+            await asyncio.sleep(max(.02, .25 - (time.monotonic() - started)))

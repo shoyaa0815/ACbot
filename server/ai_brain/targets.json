@@ -1,0 +1,10 @@
+{
+  "targets": [
+    {
+      "id": "water_bottle",
+      "name": "ขวดน้ำ",
+      "class_name": "bottle",
+      "aliases": ["water bottle"]
+    }
+  ]
+}
