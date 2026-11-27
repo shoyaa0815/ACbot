@@ -3,38 +3,54 @@
 #include <esp_random.h>
 
 WebServer server(80);
+
+const unsigned long DEFAULT_TURN_PWM = 205;
+const unsigned long MAX_TURN_DURATION_MS = 450;
+const unsigned long COMMAND_TIMEOUT_MS = 500;
+
 unsigned long lastCommandTime = 0;
+
 bool timedTurnActive = false;
 unsigned long turnStartedAt = 0;
 unsigned long turnDurationMs = 0;
+
 bool remoteLoopReady = false;
 unsigned long remoteBootId = 0;
-const unsigned long DEFAULT_TURN_PWM = 205;
 
 void inputCommand() {
   JsonDocument data;
-
   deserializeJson(data, server.arg("plain"));
   String command = data["command"] | "stop";
 
+  // ยกเลิกหมุนเดิมและหยุดรับคำสั่งใหม่
   timedTurnActive = false;
   stopMotor();
+
+  bool isTurnCommand = command == "left" || command == "right";
   bool hasTurnPwm = !data["turn_pwm"].isNull();
-  unsigned long turnPwm = data["turn_pwm"] | DEFAULT_TURN_PWM;
-  if (hasTurnPwm && (!data["turn_pwm"].is<unsigned long>() || turnPwm == 0 || turnPwm > 255 ||
-                     (command != "left" && command != "right"))) {
-    server.send(400, "text/plain", "Invalid turn_pwm");
-    return;
-  }
   bool hasDuration = !data["duration_ms"].isNull();
+  unsigned long turnPwm = data["turn_pwm"] | DEFAULT_TURN_PWM;
   unsigned long durationMs = data["duration_ms"] | 0UL;
-  if (hasDuration && (!data["duration_ms"].is<unsigned long>() || durationMs == 0 || durationMs > 450 ||
-                      (command != "left" && command != "right"))) {
-    server.send(400, "text/plain", "Invalid duration_ms");
-    return;
+
+  // กำลังหมุน 1–/ถถ ms และใช้กับซ้าย ขวา
+  if (hasTurnPwm) {
+    bool validPwm = data["turn_pwm"].is<unsigned long>() && turnPwm >= 1 && turnPwm <= 255;
+    if (!isTurnCommand || !validPwm) {
+      server.send(400, "text/plain", "Invalid turn_pwm");
+      return;
+    }
   }
 
-  
+  // เวลาหมุน 1–450 ms และใช้กับซ้าย ขวา
+  if (hasDuration) {
+    bool validDuration = data["duration_ms"].is<unsigned long>() &&
+                         durationMs >= 1 && durationMs <= MAX_TURN_DURATION_MS;
+    if (!isTurnCommand || !validDuration) {
+      server.send(400, "text/plain", "Invalid duration_ms");
+      return;
+    }
+  }
+
   if (command == "forward") {
     lastCommandTime = millis();
     forward();
@@ -69,32 +85,43 @@ void inputCommand() {
   server.send(200, "text/plain", command);
 }
 
+void sendRemoteReady() {
+  if (!remoteLoopReady) {
+    server.send(503, "text/plain", "not_ready");
+    return;
+  }
+
+  // ส่งรหัสให้รู้ว่าเปิดบอร์ดรอบไหน
+  server.send(200, "text/plain", String(remoteBootId));
+}
+
 void startRemote() {
   remoteLoopReady = false;
   server.on("/command", HTTP_POST, inputCommand);
-  server.on("/ready", HTTP_GET, []() {
-    if (!remoteLoopReady) {
-      server.send(503, "text/plain", "not_ready");
-      return;
-    }
-    char bootId[16];
-    snprintf(bootId, sizeof(bootId), "%lu", remoteBootId);
-    server.send(200, "text/plain", bootId);
-  });
+  server.on("/ready", HTTP_GET, sendRemoteReady);
   server.begin();
 }
 
 void loopRemote() {
+  // แจ้งพร้อมเข้าโหมด remote
   if (!remoteLoopReady) {
     remoteBootId = esp_random();
     remoteLoopReady = true;
   }
+
   server.handleClient();
-  if (timedTurnActive && millis() - turnStartedAt >= turnDurationMs) {
-    timedTurnActive = false;
-    stopMotor();
+
+  // ครบเวลาหมุน หยุดล้อ
+  if (timedTurnActive) {
+    unsigned long turnElapsed = millis() - turnStartedAt;
+    if (turnElapsed >= turnDurationMs) {
+      timedTurnActive = false;
+      stopMotor();
+    }
   }
-  if (millis() - lastCommandTime >= 500) {
+
+  // ไม่มีคำสั่งขับใหม่เกิน 500 ms หยุดล้อ
+  if (millis() - lastCommandTime >= COMMAND_TIMEOUT_MS) {
     timedTurnActive = false;
     stopMotor();
   }
